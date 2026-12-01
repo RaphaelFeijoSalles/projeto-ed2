@@ -120,17 +120,30 @@ def gerarFilho(populacaoRotas, populacaoFitness):
     return filho
 
 def main(base):
+    #criação de variaveis necesarias
     metaAtingida = False
     execucoes = 0
     populacaoFitness = []
     elitismo = []
     populacaoRotas = []
+    novaPopulacao = []
     rota = gravarCidades(base)
     populacaoRotas.append(rota)
 
     while metaAtingida != True:
         execucoes += 1
         populacaoRotas, populacaoFitness = calcularRotas(rota, populacaoRotas, populacaoFitness)
+        elite = elitismo(populacaoRotas, populacaoFitness)
+        elitismo.append(elite)
+
+        for i in range(100):
+            filho = gerarFilho(populacaoRotas, populacaoFitness)
+            novaPopulacao.append(filho)
+
+
+
+
+
 
 
 

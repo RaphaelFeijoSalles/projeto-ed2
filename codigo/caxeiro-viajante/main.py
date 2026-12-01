@@ -1,17 +1,16 @@
 import math
 import random
 from pathlib import Path
-#esclarendo bases
-#baseA --->  eil51.tsp
-#baseB -->  
 
 CAMINHO_BASE = Path(__file__).parent / "bases"
 
 baseA = CAMINHO_BASE/"eil51.tsp"
-baseB = CAMINHO_BASE/"gr666.tsp"
-baseC = CAMINHO_BASE/"pcb3038.tsp"
-baseD = CAMINHO_BASE/"u159.tsp"
-baseE = CAMINHO_BASE/"ulysses16.tsp"
+baseB = CAMINHO_BASE/"a280.tsp"
+baseC = CAMINHO_BASE/"berlin52.tsp"
+baseD = CAMINHO_BASE/"eil101.tsp"
+baseE = CAMINHO_BASE/"kroA100.tsp"
+
+
 
 def gravarCidades(arquivoCidade):
     lendoArquivo = False
@@ -61,9 +60,7 @@ def calcularFitness(rota):
         return fit
 
     
-def calcularRotas(listaCidades):
-    populacaoRotas = []
-    populacaoFitness = []
+def calcularRotas(listaCidades, populacaoRotas, populacaoFitness):
 
     #repete o processo 100 vezes para criar 100 rotas diferentes    
     for i in range(100):
@@ -77,7 +74,7 @@ def calcularRotas(listaCidades):
 
     return populacaoRotas, populacaoFitness
 
-def melhoresRotas(populacaoRotas, populacaoFitness):
+def elitismo(populacaoRotas, populacaoFitness):
     elite = []
     #ordena as listas em ordem crescente com base no fitness, e rota é organizado junto para não perder a conexão c/ os indices
     ordFitRotas = sorted(zip(populacaoFitness, populacaoRotas))
@@ -122,18 +119,30 @@ def gerarFilho(populacaoRotas, populacaoFitness):
 
     return filho
 
-# def main(base):
-#     while escolha != 0:
-#     print("Escolha uma base: ")
-#     listaCidades = gravarCidades()
+def main(base):
+    metaAtingida = False
+    execucoes = 0
+    populacaoFitness = []
+    elitismo = []
+    populacaoRotas = []
+    rota = gravarCidades(base)
+    populacaoRotas.append(rota)
+
+    while metaAtingida != True:
+        execucoes += 1
+        populacaoRotas, populacaoFitness = calcularRotas(rota, populacaoRotas, populacaoFitness)
 
 
 
 
-listaCidadesA = gravarCidades(baseA)
-populacaoA, fitnessA = calcularRotas(listaCidadesA)
-eliteBaseA = melhoresRotas(populacaoA, fitnessA)
 
-print(eliteBaseA[0][0])
+
+
+        
+
+    
+    
+        
+
 
 

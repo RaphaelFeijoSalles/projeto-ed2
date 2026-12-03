@@ -3,7 +3,7 @@ from statistics import mean, stdev
 from time import perf_counter
 from funcoes import Funcao, decodificar, fitness, quantidade_variaveis
 from genetico import gerar_populacao, algoritmo_genetico
-from grafico import mostrar_grafico, mostrar_evolucao
+from grafico import mostrar_graficos
 
 
 def mostrar_populacao(funcao, populacao):
@@ -24,19 +24,40 @@ def testar_funcao(funcao, parametros, preferencias):
     melhor, historico_melhor, historico_media = algoritmo_genetico(
         populacao, funcao, parametros, preferencias.mostrar_geracoes)
     tempo = perf_counter() - inicio
+    resultado = fitness(melhor, funcao)
     print(f"\n{funcao.value.capitalize()} | Melhor solução: {''.join(map(str, melhor))}")
     print("Valores:", ", ".join(f"{x:.6f}" for x in decodificar(melhor, funcao)))
-    print(f"Fitness final: {fitness(melhor, funcao):.8f} | Tempo: {tempo:.4f} s")
-    if preferencias.mostrar_historico:
-        mostrar_evolucao(historico_melhor, historico_media, funcao)
-    if preferencias.mostrar_grafico:
-        mostrar_grafico(melhor, funcao)
-    return melhor, historico_melhor, historico_media
+    print(f"Fitness final: {resultado:.8f} | Tempo: {tempo:.4f} s")
+    mostrar_graficos(melhor, historico_melhor, historico_media, funcao,
+                    preferencias.mostrar_historico, preferencias.mostrar_grafico)
+    return {
+        "funcao": funcao.value.capitalize(),
+        "fitness": resultado,
+        "tempo": tempo,
+        "valores": decodificar(melhor, funcao),
+        "melhor_inicial": historico_melhor[0],
+        "melhor_final": historico_melhor[-1],
+    }
 
 
 def testar_todas(parametros, preferencias):
+    resultados = []
     for funcao in Funcao:
-        testar_funcao(funcao, parametros, preferencias)
+        print(f"\n{'=' * 55}\nIniciando {funcao.value.capitalize()}\n{'=' * 55}")
+        resultados.append(testar_funcao(funcao, parametros, preferencias))
+
+    print("\n" + "=" * 75)
+    print("RESUMO FINAL - COMPARAÇÃO DAS TRÊS FUNÇÕES")
+    print("=" * 75)
+    print(f"{'Função':<14} {'Fitness inicial':>16} {'Fitness final':>16} {'Tempo (s)':>12}")
+    for resultado in resultados:
+        print(f"{resultado['funcao']:<14} {resultado['melhor_inicial']:>16.6f} "
+              f"{resultado['melhor_final']:>16.6f} {resultado['tempo']:>12.4f}")
+    print("\nValores encontrados:")
+    for resultado in resultados:
+        coordenadas = ", ".join(f"{x:.6f}" for x in resultado["valores"])
+        print(f"{resultado['funcao']}: ({coordenadas}) | fitness = {resultado['fitness']:.8f}")
+    print("O mínimo teórico das três funções é 0. Os fitness não medem a mesma dificuldade.")
 
 
 def comparar_execucoes(funcao, parametros, quantidade, preferencias):

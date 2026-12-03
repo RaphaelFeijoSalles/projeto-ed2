@@ -20,6 +20,8 @@ CAMPOS = [
     ("taxa_crossover", "Taxa de crossover", float),
     ("taxa_mutacao", "Taxa de mutação", float),
     ("tamanho_torneio", "Tamanho do torneio", int),
+    ("fitness_alvo", "Fitness alvo (0 desativa)", float),
+    ("geracoes_sem_melhoria", "Gerações sem melhoria (0 desativa)", int),
 ]
 
 OPCOES_PREFERENCIAS = [
@@ -89,21 +91,21 @@ def aplicar_parametros(destinos, alteracoes):
 
 def modificar_parametros(destinos, titulo):
     while True:
-        print(f"\\nParâmetros - {titulo}")
+        print(f"\nParâmetros - {titulo}")
         for numero, (nome, descricao, tipo) in enumerate(CAMPOS, 1):
             valores = [getattr(parametros, nome) for parametros in destinos]
             exibicao = str(valores[0]) if len(set(valores)) == 1 else "diferentes"
             print(f"[{numero}] {descricao}: {exibicao}")
-        print("[7] Alterar todos os parâmetros")
+        print(f"[{len(CAMPOS) + 1}] Alterar todos os parâmetros")
         print("[0] Voltar")
         escolha = ler_opcao("Escolha o parâmetro: ")
         if escolha == 0:
             return
-        if escolha == 7:
-            print("Digite os 6 valores separados por espaço, na ordem acima.")
+        if escolha == len(CAMPOS) + 1:
+            print(f"Digite os {len(CAMPOS)} valores separados por espaço, na ordem acima.")
             valores = input("Valores: ").replace(",", ".").split()
-            if len(valores) != len(CAMPOS):
-                print("Informe exatamente 6 valores.")
+            if len(valores) not in (6, len(CAMPOS)):
+                print(f"Informe 6 valores antigos ou os {len(CAMPOS)} parâmetros completos.")
                 continue
             try:
                 alteracoes = {}

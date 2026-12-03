@@ -1,13 +1,6 @@
 import random
-from funcoes import fitness
-
-
-TAMANHO_POPULACAO = 6
-TAMANHO_CROMOSSOMO = 10
-NUM_GERACOES = 30
-TAXA_CROSSOVER = 0.80
-TAXA_MUTACAO = 0.01  # Probabilidade por bit
-TAMANHO_TORNEIO = 2
+from funcoes import fitness, quantidade_variaveis, Funcao
+from parametros import Parametros
 
 
 def gerar_individuo(tamanho):
@@ -18,10 +11,10 @@ def gerar_populacao(quantidade, tamanho):
     return [gerar_individuo(tamanho) for _ in range(quantidade)]
 
 
-def selecao_torneio(populacao, tamanho_torneio=2):
+def selecao_torneio(populacao, tamanho_torneio=2, funcao=Funcao.SPHERE):
     candidatos = random.sample(populacao, tamanho_torneio)
-    vencedor = min(candidatos, key=fitness)
-    return vencedor.copy()  # Evita modificar o pai original
+    vencedor = min(candidatos, key=lambda x: fitness(x, funcao))
+    return vencedor.copy()
 
 
 def crossover(pai1, pai2, taxa_crossover):
@@ -44,48 +37,50 @@ def mutacao(individuo, taxa_mutacao):
     return mutado
 
 
-# Codificando pensando no sphere
-# Depois pensar em generalizacoes
-def algoritmo_genetico(populacao=None):
+def algoritmo_genetico(populacao=None, funcao=Funcao.SPHERE, parametros=None, mostrar_geracoes=False):
+    if parametros is None:
+        parametros = Parametros()
+    tamanho = parametros.tamanho_cromossomo * quantidade_variaveis(funcao)
     if populacao is None:
-        populacao = gerar_populacao(TAMANHO_POPULACAO, TAMANHO_CROMOSSOMO)
+        populacao = gerar_populacao(parametros.tamanho_populacao, tamanho)
+    if len(populacao) != parametros.tamanho_populacao or any(len(ind) != tamanho for ind in populacao):
+        raise ValueError("A população não corresponde aos parâmetros da função")
 
     historico_melhor = []
     historico_media = []
-
-    for geracao in range(NUM_GERACOES + 1):
-        melhor = min(populacao, key=fitness)
-        melhor_fitness = fitness(melhor)
-        media_fitness = sum(fitness(ind) for ind in populacao) / len(populacao)
-
+    melhor_anterior = None
+    sem_melhoria = 0
+    for geracao in range(parametros.num_geracoes + 1):
+        melhor = min(populacao, key=lambda x: fitness(x, funcao))
+        melhor_fitness = fitness(melhor, funcao)
+        media_fitness = sum(fitness(ind, funcao) for ind in populacao) / len(populacao)
         historico_melhor.append(melhor_fitness)
         historico_media.append(media_fitness)
-
-        print(f"Geração {geracao:02d} | "
-              f"Melhor fitness: {melhor_fitness:.6f} | "
-              f"Média: {media_fitness:.4f} | "
-              f"Melhor indivíduo: {''.join(map(str, melhor))}")
-
-        # Para quando atingir o limite de geracoes
-        if geracao == NUM_GERACOES:
+        if melhor_anterior is not None:
+            if melhor_fitness < melhor_anterior - 1e-12:
+                sem_melhoria = 0
+            else:
+                sem_melhoria += 1
+        melhor_anterior = melhor_fitness
+        if mostrar_geracoes:
+            print(f"Geração {geracao:02d} | Melhor fitness: {melhor_fitness:.6f} | "
+                  f"Média: {media_fitness:.4f} | Melhor indivíduo: {''.join(map(str, melhor))}")
+        if parametros.fitness_alvo > 0 and melhor_fitness <= parametros.fitness_alvo:
+            break
+        if parametros.geracoes_sem_melhoria > 0 and sem_melhoria >= parametros.geracoes_sem_melhoria:
+            break
+        if geracao == parametros.num_geracoes:
             break
 
-        # Elitismo: mantém o melhor indivíduo sem mutação.
         nova_populacao = [melhor.copy()]
-
-        while len(nova_populacao) < TAMANHO_POPULACAO:
-            pai1 = selecao_torneio(populacao, TAMANHO_TORNEIO)
-            pai2 = selecao_torneio(populacao, TAMANHO_TORNEIO)
-
-            filho1, filho2, _ = crossover(pai1, pai2, TAXA_CROSSOVER)
-            filho1 = mutacao(filho1, TAXA_MUTACAO)
-            filho2 = mutacao(filho2, TAXA_MUTACAO)
-
-            nova_populacao.append(filho1)
-            if len(nova_populacao) < TAMANHO_POPULACAO:
-                nova_populacao.append(filho2)
-
+        while len(nova_populacao) < parametros.tamanho_populacao:
+            pai1 = selecao_torneio(populacao, parametros.tamanho_torneio, funcao)
+            pai2 = selecao_torneio(populacao, parametros.tamanho_torneio, funcao)
+            filho1, filho2, _ = crossover(pai1, pai2, parametros.taxa_crossover)
+            nova_populacao.append(mutacao(filho1, parametros.taxa_mutacao))
+            if len(nova_populacao) < parametros.tamanho_populacao:
+                nova_populacao.append(mutacao(filho2, parametros.taxa_mutacao))
         populacao = nova_populacao
 
-    melhor_final = min(populacao, key=fitness)
+    melhor_final = min(populacao, key=lambda x: fitness(x, funcao))
     return melhor_final, historico_melhor, historico_media

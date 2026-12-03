@@ -5,6 +5,7 @@ from genetico import algoritmo_genetico
 from parametros import Parametros
 from preferencias import Preferencias
 from interface import aplicar_parametros
+from laboratorio import motivo_parada
 
 
 class TestesLaboratorio(unittest.TestCase):
@@ -23,6 +24,8 @@ class TestesLaboratorio(unittest.TestCase):
         for funcao in Funcao:
             random.seed(8)
             parametros = Parametros()
+            parametros.fitness_alvo = 0
+            parametros.geracoes_sem_melhoria = 0
             melhor, historico, medias = algoritmo_genetico(funcao=funcao, parametros=parametros)
             self.assertEqual(len(historico), parametros.num_geracoes + 1)
             self.assertEqual(len(medias), len(historico))
@@ -55,6 +58,35 @@ class TestesLaboratorio(unittest.TestCase):
         with self.assertRaises(ValueError):
             aplicar_parametros(list(parametros.values()), {"tamanho_populacao": 4})
         self.assertTrue(all(p.tamanho_populacao == 6 for p in parametros.values()))
+
+    def test_parada_fitness_alvo(self):
+        parametros = Parametros()
+        parametros.fitness_alvo = 100000
+        parametros.num_geracoes = 30
+        melhor, historico, medias = algoritmo_genetico(funcao=Funcao.SPHERE, parametros=parametros)
+        self.assertEqual(len(historico), 1)
+        self.assertEqual(motivo_parada(historico, parametros), "Fitness alvo atingido")
+
+    def test_parada_estagnacao(self):
+        parametros = Parametros()
+        parametros.fitness_alvo = 0
+        parametros.geracoes_sem_melhoria = 3
+        parametros.num_geracoes = 30
+        parametros.taxa_mutacao = 0
+        parametros.taxa_crossover = 0
+        populacao = [[0] * 10 for _ in range(parametros.tamanho_populacao)]
+        melhor, historico, medias = algoritmo_genetico(populacao, Funcao.SPHERE, parametros)
+        self.assertEqual(len(historico), 4)
+        self.assertEqual(motivo_parada(historico, parametros), "Estagnação")
+
+    def test_parada_por_geracoes(self):
+        parametros = Parametros()
+        parametros.fitness_alvo = 0
+        parametros.geracoes_sem_melhoria = 0
+        parametros.num_geracoes = 4
+        melhor, historico, medias = algoritmo_genetico(funcao=Funcao.RASTRIGIN, parametros=parametros)
+        self.assertEqual(len(historico), 5)
+        self.assertEqual(motivo_parada(historico, parametros), "Limite de gerações")
 
 
 if __name__ == "__main__":

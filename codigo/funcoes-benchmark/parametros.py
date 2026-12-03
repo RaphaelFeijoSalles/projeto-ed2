@@ -1,54 +1,35 @@
-class Parametros():
-    tamanho_populacao = 6
-    tamanho_cromossomo = 10
-    num_geracoes = 30
-    taxa_crossover = 0.8
-    taxa_mutacao = 0.01
-    tamanho_torneio = 2
-    
+class Parametros:
+    def __init__(self):
+        self.tamanho_populacao = 6
+        self.tamanho_cromossomo = 10
+        self.num_geracoes = 30
+        self.taxa_crossover = 0.80
+        self.taxa_mutacao = 0.01
+        self.tamanho_torneio = 2
+
     def mostrar_parametros_atuais(self):
-        for parametro, valor in vars(self).items():
-            print(f"{parametro} : {valor}")
-    
-    def modificar_todos(self):
-        print("Escreva os parâmetros com um espaço entre cada na mesma ordem dos atuais.")
-        self.mostrar_parametros_atuais()
+        for nome, valor in vars(self).items():
+            print(f"{nome}: {valor}")
 
-        etapas = [
-            ("Tamanho da população", int, lambda x: x > 0, self.modificar_tamanho_populacao),
-            ("Tamanho do cromossomo", int, lambda x: x > 0, self.modificar_tamanho_cromossomo),
-            ("Número de gerações", int, lambda x: x > 0, self.modificar_num_geracoes),
-            ("Taxa de crossover", float, lambda x: 0 <= x <= 1, self.modificar_taxa_crossover),
-            ("Taxa de mutação", float, lambda x: 0 <= x <= 1, self.modificar_taxa_mutacao),
-            ("Tamanho do torneio", int, lambda x: x > 0, self.modificar_tamanho_torneio),
-        ]
+    def validar(self, nome, valor):
+        if nome in ("tamanho_populacao", "tamanho_cromossomo", "num_geracoes", "tamanho_torneio"):
+            if type(valor) is not int:
+                raise ValueError("O valor deve ser inteiro")
+        if nome == "tamanho_populacao" and valor < 2:
+            raise ValueError("A população deve ter pelo menos 2 indivíduos")
+        if nome == "tamanho_cromossomo" and valor < 2:
+            raise ValueError("O cromossomo deve ter pelo menos 2 bits por variável")
+        if nome == "tamanho_cromossomo" and valor > 30:
+            raise ValueError("Use no máximo 30 bits por variável")
+        if nome == "num_geracoes" and valor < 1:
+            raise ValueError("Use pelo menos uma geração")
+        if nome == "tamanho_torneio" and not 2 <= valor <= self.tamanho_populacao:
+            raise ValueError("O torneio deve ter de 2 até o tamanho da população")
+        if nome in ("taxa_crossover", "taxa_mutacao") and not 0 <= valor <= 1:
+            raise ValueError("A taxa deve estar entre 0 e 1")
+        if nome == "tamanho_populacao" and valor < self.tamanho_torneio:
+            raise ValueError("A população não pode ser menor que o torneio")
 
-        while True:
-            try:
-                valores = input("Digite os 6 parâmetros: ").split()
-                for valor, (nome, tipo, valido, funcao) in zip(valores, etapas, strict=True):
-                    convertido = tipo(valor)
-                    if not valido(convertido):
-                        raise ValueError(f"{nome} fora do intervalo permitido.")
-                    funcao(convertido)
-                break
-            except ValueError as erro:
-                print(f"Entrada inválida ({erro}). Tente novamente.")
-    
-    def modificar_tamanho_populacao(self, tamanho_populacao):
-        self.tamanho_populacao = tamanho_populacao
-        
-    def modificar_tamanho_cromossomo(self, tamanho_cromossomo):
-        self.tamanho_cromossomo = tamanho_cromossomo
-        
-    def modificar_num_geracoes(self, num_geracoes):
-        self.num_geracoes = num_geracoes
-        
-    def modificar_taxa_crossover(self, taxa_crossover):
-        self.taxa_crossover = taxa_crossover
-    
-    def modificar_taxa_mutacao(self, taxa_mutacao):
-        self.taxa_mutacao = taxa_mutacao
-        
-    def modificar_tamanho_torneio(self, tamanho_torneio):
-        self.tamanho_torneio = tamanho_torneio
+    def modificar(self, nome, valor):
+        self.validar(nome, valor)
+        setattr(self, nome, valor)

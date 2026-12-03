@@ -4,6 +4,7 @@ from funcoes import Funcao, binario_para_real, fitness, decodificar
 from genetico import algoritmo_genetico
 from parametros import Parametros
 from preferencias import Preferencias
+from interface import aplicar_parametros
 
 
 class TestesLaboratorio(unittest.TestCase):
@@ -38,6 +39,22 @@ class TestesLaboratorio(unittest.TestCase):
     def test_preferencias(self):
         preferencias = Preferencias()
         self.assertFalse(preferencias.alternar("mostrar_populacao"))
+
+    def test_parametros_independentes(self):
+        parametros = {funcao: Parametros() for funcao in Funcao}
+        aplicar_parametros([parametros[Funcao.SPHERE]], {"num_geracoes": 80})
+        self.assertEqual(parametros[Funcao.SPHERE].num_geracoes, 80)
+        self.assertEqual(parametros[Funcao.RASTRIGIN].num_geracoes, 30)
+        self.assertEqual(parametros[Funcao.ROSENBROCK].num_geracoes, 30)
+        aplicar_parametros(list(parametros.values()), {"taxa_mutacao": 0.05})
+        self.assertTrue(all(p.taxa_mutacao == 0.05 for p in parametros.values()))
+
+    def test_atualizacao_global_atomica(self):
+        parametros = {funcao: Parametros() for funcao in Funcao}
+        parametros[Funcao.SPHERE].modificar("tamanho_torneio", 6)
+        with self.assertRaises(ValueError):
+            aplicar_parametros(list(parametros.values()), {"tamanho_populacao": 4})
+        self.assertTrue(all(p.tamanho_populacao == 6 for p in parametros.values()))
 
 
 if __name__ == "__main__":

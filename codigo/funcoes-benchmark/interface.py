@@ -106,7 +106,7 @@ def modificar_preferencias(preferencias):
             nome, descricao = OPCOES_PREFERENCIAS[escolha - 1]
             estado = preferencias.alternar(nome)
             print(f"{descricao}: {'LIGADO' if estado else 'DESLIGADO'}")
-            return
+            continue
         print("Opção inválida.")
 
 

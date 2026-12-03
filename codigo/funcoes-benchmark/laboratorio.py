@@ -44,7 +44,7 @@ def testar_todas(parametros, preferencias):
     resultados = []
     for funcao in Funcao:
         print(f"\n{'=' * 55}\nIniciando {funcao.value.capitalize()}\n{'=' * 55}")
-        resultados.append(testar_funcao(funcao, parametros, preferencias))
+        resultados.append(testar_funcao(funcao, parametros[funcao], preferencias))
 
     print("\n" + "=" * 75)
     print("RESUMO FINAL - COMPARAÇÃO DAS TRÊS FUNÇÕES")

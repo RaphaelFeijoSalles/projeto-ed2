@@ -56,7 +56,7 @@ def escolher_funcao():
 def escolher_parametros(parametros):
     funcoes = list(Funcao)
     while True:
-        print("\\nParâmetros por função:")
+        print("\nParâmetros por função:")
         for numero, funcao in enumerate(funcoes, 1):
             atual = parametros[funcao]
             print(f"[{numero}] {funcao.value.capitalize()} - população {atual.tamanho_populacao}, gerações {atual.num_geracoes}")

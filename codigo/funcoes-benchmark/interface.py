@@ -42,6 +42,22 @@ MENU_PARAMETROS="""
 
 """
 
+
+MENU_PARAMETROS = """
+deve constar no mesmo modelo dos outros:
+mostrar a população criada ou não
+mostrar o grafico ou não
+mostrar todo o retorno do algoritmo genetico ou só o essencial:
+(retorno: melhor_final, historico_melhor, historico_media)
+mostrar aptidão ou fitness, formatando a saída final
+e outros tipos de opções úteis que sem alterações grandes poderiam ser feitas
+
+Os que são toggles devem ser explicito qual a situação do toggle, ex:
+mostrar população (STATUS: LIGADO)
+Se a pessoa clicar nessa opção vai desligar, confirmar que está desligado e voltar pro menu principal
+"""
+
+
 def mostrar_populacao(nome, populacao):
     print("\n", nome)
     for individuo in populacao:
@@ -88,12 +104,7 @@ def modificar_parametros():
     pass
 
 def modificar_preferencias():
-    print("*" + "-"*15 + "*")
-    print(f"| [1] Mostrar população criada STATUS: {}: |")
-    print(f"| [2] |")
-    print(f"| [3] |")
-    print(f"| [4] |")
-    print("*" + "-"*15 + "*")
+    pass
 
 
 def menu():

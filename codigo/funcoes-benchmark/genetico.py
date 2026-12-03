@@ -1,13 +1,6 @@
 import random
-from funcoes import fitness
+from funcoes import fitness, Funcao
 
-
-TAMANHO_POPULACAO = 6
-TAMANHO_CROMOSSOMO = 10
-NUM_GERACOES = 30
-TAXA_CROSSOVER = 0.80
-TAXA_MUTACAO = 0.01  # Probabilidade por bit
-TAMANHO_TORNEIO = 2
 
 
 def gerar_individuo(tamanho):
@@ -18,9 +11,9 @@ def gerar_populacao(quantidade, tamanho):
     return [gerar_individuo(tamanho) for _ in range(quantidade)]
 
 
-def selecao_torneio(populacao, tamanho_torneio=2):
+def selecao_torneio(populacao, tamanho_torneio=2, funcao=Funcao.SPHERE):
     candidatos = random.sample(populacao, tamanho_torneio)
-    vencedor = min(candidatos, key=fitness)
+    vencedor = min(candidatos, key=lambda x: fitness(x, funcao))
     return vencedor.copy()  # Evita modificar o pai original
 
 
@@ -46,7 +39,10 @@ def mutacao(individuo, taxa_mutacao):
 
 # Codificando pensando no sphere
 # Depois pensar em generalizacoes
-def algoritmo_genetico(populacao=None):
+def algoritmo_genetico(populacao=None, funcao=Funcao.SPHERE, parametros: tuple):
+    
+    TAMANHO_POPULACAO, TAMANHO_CROMOSSOMO, NUM_GERACOES, TAMANHO_TORNEIO, TAXA_CROSSOVER, TAXA_MUTACAO = parametros
+    
     if populacao is None:
         populacao = gerar_populacao(TAMANHO_POPULACAO, TAMANHO_CROMOSSOMO)
 
@@ -54,9 +50,9 @@ def algoritmo_genetico(populacao=None):
     historico_media = []
 
     for geracao in range(NUM_GERACOES + 1):
-        melhor = min(populacao, key=fitness)
-        melhor_fitness = fitness(melhor)
-        media_fitness = sum(fitness(ind) for ind in populacao) / len(populacao)
+        melhor = min(populacao, key=lambda x: fitness(x, funcao))
+        melhor_fitness = fitness(melhor, funcao)
+        media_fitness = sum(fitness(ind, funcao) for ind in populacao) / len(populacao)
 
         historico_melhor.append(melhor_fitness)
         historico_media.append(media_fitness)
@@ -74,8 +70,8 @@ def algoritmo_genetico(populacao=None):
         nova_populacao = [melhor.copy()]
 
         while len(nova_populacao) < TAMANHO_POPULACAO:
-            pai1 = selecao_torneio(populacao, TAMANHO_TORNEIO)
-            pai2 = selecao_torneio(populacao, TAMANHO_TORNEIO)
+            pai1 = selecao_torneio(populacao, TAMANHO_TORNEIO, funcao)
+            pai2 = selecao_torneio(populacao, TAMANHO_TORNEIO, funcao)
 
             filho1, filho2, _ = crossover(pai1, pai2, TAXA_CROSSOVER)
             filho1 = mutacao(filho1, TAXA_MUTACAO)
@@ -87,5 +83,5 @@ def algoritmo_genetico(populacao=None):
 
         populacao = nova_populacao
 
-    melhor_final = min(populacao, key=fitness)
+    melhor_final = min(populacao, key=lambda x: fitness(x, funcao))
     return melhor_final, historico_melhor, historico_media

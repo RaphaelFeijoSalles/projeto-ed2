@@ -53,12 +53,48 @@ def escolher_funcao():
         print("Opção inválida.")
 
 
-def modificar_parametros(parametros):
+def escolher_parametros(parametros):
+    funcoes = list(Funcao)
     while True:
-        print("\nParâmetros atuais:")
+        print("\\nParâmetros por função:")
+        for numero, funcao in enumerate(funcoes, 1):
+            atual = parametros[funcao]
+            print(f"[{numero}] {funcao.value.capitalize()} - população {atual.tamanho_populacao}, gerações {atual.num_geracoes}")
+        print(f"[{len(funcoes) + 1}] Alterar parâmetros de todas as funções")
+        print("[0] Voltar")
+        escolha = ler_opcao("Escolha a função: ")
+        if escolha == 0:
+            return
+        if 1 <= escolha <= len(funcoes):
+            funcao = funcoes[escolha - 1]
+            modificar_parametros([parametros[funcao]], funcao.value.capitalize())
+        elif escolha == len(funcoes) + 1:
+            modificar_parametros(list(parametros.values()), "Todas as funções")
+        else:
+            print("Opção inválida.")
+
+
+def aplicar_parametros(destinos, alteracoes):
+    novos = []
+    for atual in destinos:
+        novo = Parametros()
+        novo.__dict__.update(vars(atual))
+        novo.__dict__.update(alteracoes)
+        for nome, descricao, tipo in CAMPOS:
+            novo.validar(nome, getattr(novo, nome))
+        novos.append(novo)
+    for atual, novo in zip(destinos, novos):
+        atual.__dict__.update(vars(novo))
+
+
+def modificar_parametros(destinos, titulo):
+    while True:
+        print(f"\\nParâmetros - {titulo}")
         for numero, (nome, descricao, tipo) in enumerate(CAMPOS, 1):
-            print(f"[{numero}] {descricao}: {getattr(parametros, nome)}")
-        print("[7] Alterar todos")
+            valores = [getattr(parametros, nome) for parametros in destinos]
+            exibicao = str(valores[0]) if len(set(valores)) == 1 else "diferentes"
+            print(f"[{numero}] {descricao}: {exibicao}")
+        print("[7] Alterar todos os parâmetros")
         print("[0] Voltar")
         escolha = ler_opcao("Escolha o parâmetro: ")
         if escolha == 0:
@@ -70,13 +106,11 @@ def modificar_parametros(parametros):
                 print("Informe exatamente 6 valores.")
                 continue
             try:
-                novos = Parametros()
+                alteracoes = {}
                 for (nome, descricao, tipo), valor in zip(CAMPOS, valores):
-                    setattr(novos, nome, tipo(valor))
-                for nome, descricao, tipo in CAMPOS:
-                    novos.validar(nome, getattr(novos, nome))
-                parametros.__dict__.update(novos.__dict__)
-                print("Parâmetros atualizados.")
+                    alteracoes[nome] = tipo(valor)
+                aplicar_parametros(destinos, alteracoes)
+                print(f"Parâmetros de {titulo} atualizados.")
             except ValueError as erro:
                 print("Valor inválido:", erro)
             continue
@@ -84,8 +118,8 @@ def modificar_parametros(parametros):
             nome, descricao, tipo = CAMPOS[escolha - 1]
             try:
                 valor = tipo(input(f"Novo valor para {descricao}: ").replace(",", "."))
-                parametros.modificar(nome, valor)
-                print("Parâmetro atualizado.")
+                aplicar_parametros(destinos, {nome: valor})
+                print(f"{descricao} atualizado em {titulo}.")
             except ValueError as erro:
                 print("Valor inválido:", erro)
         else:
@@ -111,7 +145,7 @@ def modificar_preferencias(preferencias):
 
 
 def menu():
-    parametros = Parametros()
+    parametros = {funcao: Parametros() for funcao in Funcao}
     preferencias = Preferencias()
     while True:
         print(MENU_PRINCIPAL)
@@ -121,9 +155,9 @@ def menu():
         elif escolha == 2:
             funcao = escolher_funcao()
             if funcao is not None:
-                testar_funcao(funcao, parametros, preferencias)
+                testar_funcao(funcao, parametros[funcao], preferencias)
         elif escolha == 3:
-            modificar_parametros(parametros)
+            escolher_parametros(parametros)
         elif escolha == 4:
             modificar_preferencias(preferencias)
         elif escolha == 5:
@@ -131,7 +165,7 @@ def menu():
             if funcao is not None:
                 quantidade = ler_opcao("Quantidade de execuções (mínimo 2): ")
                 if quantidade >= 2:
-                    comparar_execucoes(funcao, parametros, quantidade, preferencias)
+                    comparar_execucoes(funcao, parametros[funcao], quantidade, preferencias)
                 else:
                     print("Escolha pelo menos 2 execuções.")
         elif escolha == 6:

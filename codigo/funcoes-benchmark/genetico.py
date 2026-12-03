@@ -48,15 +48,27 @@ def algoritmo_genetico(populacao=None, funcao=Funcao.SPHERE, parametros=None, mo
 
     historico_melhor = []
     historico_media = []
+    melhor_anterior = None
+    sem_melhoria = 0
     for geracao in range(parametros.num_geracoes + 1):
         melhor = min(populacao, key=lambda x: fitness(x, funcao))
         melhor_fitness = fitness(melhor, funcao)
         media_fitness = sum(fitness(ind, funcao) for ind in populacao) / len(populacao)
         historico_melhor.append(melhor_fitness)
         historico_media.append(media_fitness)
+        if melhor_anterior is not None:
+            if melhor_fitness < melhor_anterior - 1e-12:
+                sem_melhoria = 0
+            else:
+                sem_melhoria += 1
+        melhor_anterior = melhor_fitness
         if mostrar_geracoes:
             print(f"Geração {geracao:02d} | Melhor fitness: {melhor_fitness:.6f} | "
                   f"Média: {media_fitness:.4f} | Melhor indivíduo: {''.join(map(str, melhor))}")
+        if parametros.fitness_alvo > 0 and melhor_fitness <= parametros.fitness_alvo:
+            break
+        if parametros.geracoes_sem_melhoria > 0 and sem_melhoria >= parametros.geracoes_sem_melhoria:
+            break
         if geracao == parametros.num_geracoes:
             break
 
